@@ -69,7 +69,8 @@ bool HomePosition::hasMovedFromCurrentHomeLocation()
 			eph = gpos.eph;
 			epv = gpos.epv;
 
-		} else if (_gps_position_for_home_valid) {
+		} else if (_gps_position_for_home_valid && (_param_ekf2_gps_ctrl.get() & 1)) {
+			// Only use raw GNSS if it's configured for vehicle position fusion
 
 			get_distance_to_point_global_wgs84(_home_position_pub.get().lat, _home_position_pub.get().lon,
 							   _home_position_pub.get().alt,
@@ -112,8 +113,8 @@ bool HomePosition::setHomePosition(bool force)
 		setHomePosValid();
 		updated = true;
 
-	} else if (_gps_position_for_home_valid) {
-		// Set home using GNSS position
+	} else if (_gps_position_for_home_valid && (_param_ekf2_gps_ctrl.get() & 1)) {
+		// Set home using GNSS position, but only if EKF2 is configured to fuse GPS horizontal position
 		fillGlobalHomePos(home, _gps_lat, _gps_lon, _gps_alt);
 		setHomePosValid();
 		updated = true;
@@ -204,7 +205,7 @@ void HomePosition::setInAirHomePosition()
 			home.update_count++;
 			_home_position_pub.update();
 
-		} else if (!_failsafe_flags.local_position_invalid && _gps_position_for_home_valid) {
+		} else if (!_failsafe_flags.local_position_invalid && _gps_position_for_home_valid && (_param_ekf2_gps_ctrl.get() & 1)) {
 			// Back-compute lon, lat and alt of home position given the local home position
 			// and current positions in local and global (GNSS raw) frames
 			const vehicle_local_position_s &lpos = _local_position_sub.get();
@@ -408,7 +409,7 @@ void HomePosition::update(bool set_automatically, bool check_if_changed)
 	if (check_if_changed && set_automatically) {
 		const bool can_set_home_lpos_first_time = !home.valid_lpos && !_failsafe_flags.local_position_invalid;
 		const bool can_set_home_gpos_first_time = ((!home.valid_hpos || !home.valid_alt)
-				&& (!_failsafe_flags.global_position_invalid || _gps_position_for_home_valid));
+				&& (!_failsafe_flags.global_position_invalid || (_gps_position_for_home_valid && (_param_ekf2_gps_ctrl.get() & 1))));
 		const bool can_set_home_alt_first_time = (!home.valid_alt && lpos.z_global);
 
 		if (can_set_home_lpos_first_time
