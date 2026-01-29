@@ -74,6 +74,7 @@ public:
 
 private:
 	bool hasMovedFromCurrentHomeLocation();
+	bool isGpsHorizontalFusionEnabled();
 	void setHomePosValid();
 	void updateHomePositionYaw(float yaw);
 
@@ -111,7 +112,7 @@ private:
 	float							_gps_epv{0.f};
 
 	DEFINE_PARAMETERS(
-		(ParamBool<px4::params::COM_HOME_EN>) _param_com_home_en,
-		(ParamInt<px4::params::EKF2_GPS_CTRL>) _param_ekf2_gps_ctrl
+		(ParamBool<px4::params::COM_HOME_EN>) _param_com_home_en
 	)
+	param_t _param_ekf2_gps_ctrl_handle{PARAM_INVALID};
 };
