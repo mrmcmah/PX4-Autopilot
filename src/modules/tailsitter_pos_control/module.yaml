@@ -1,0 +1,66 @@
+module_name: tailsitter_pos_control
+parameters:
+- group: Tailsitter Control
+  definitions:
+    TSC_POS_P:
+      description:
+        short: Horizontal position P gain
+      type: float
+      unit: 1/s
+      default: 0.95
+      min: 0.0
+      max: 3.0
+      decimal: 2
+    TSC_VEL_P:
+      description:
+        short: Horizontal velocity P gain
+      type: float
+      unit: 1/s
+      default: 1.8
+      min: 0.0
+      max: 5.0
+      decimal: 2
+    TSC_VEL_I:
+      description:
+        short: Horizontal velocity I gain
+      type: float
+      default: 0.4
+      min: 0.0
+      max: 5.0
+      decimal: 2
+    TSC_VEL_D:
+      description:
+        short: Horizontal velocity D gain on measured acceleration
+      type: float
+      unit: s
+      default: 0.2
+      min: 0.0
+      max: 2.0
+      decimal: 2
+    TSC_VEL_ILIM:
+      description:
+        short: Horizontal velocity integrator limit
+      type: float
+      unit: m/s^2
+      default: 2.0
+      min: 0.0
+      max: 5.0
+      decimal: 1
+    TSC_VXY_MAX:
+      description:
+        short: Max horizontal speed at full stick
+      type: float
+      unit: m/s
+      default: 3.0
+      min: 0.1
+      max: 10.0
+      decimal: 1
+    TSC_TILT_MAX:
+      description:
+        short: Max tilt commanded by the position loop
+      type: float
+      unit: deg
+      default: 25.0
+      min: 5.0
+      max: 45.0
+      decimal: 0

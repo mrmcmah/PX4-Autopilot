@@ -1,0 +1,6 @@
+menuconfig MODULES_TAILSITTER_RATE_CONTROL
+	bool "tailsitter_rate_control"
+	default n
+	depends on MODULES_TAILSITTER_ATT_CONTROL
+	---help---
+		Enable the CA320T tailsitter rate controller

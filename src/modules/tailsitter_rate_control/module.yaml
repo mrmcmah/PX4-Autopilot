@@ -1,0 +1,124 @@
+module_name: tailsitter_rate_control
+parameters:
+- group: Tailsitter Control
+  definitions:
+    TSC_RR_P:
+      description:
+        short: Roll rate P gain (MC frame, differential thrust)
+      type: float
+      default: 0.15
+      min: 0.0
+      max: 5.0
+      decimal: 4
+    TSC_RR_I:
+      description:
+        short: Roll rate I gain (MC frame, differential thrust)
+      type: float
+      default: 0.2
+      min: 0.0
+      max: 5.0
+      decimal: 4
+    TSC_RR_D:
+      description:
+        short: Roll rate D gain (MC frame, differential thrust)
+      type: float
+      default: 0.003
+      min: 0.0
+      max: 0.5
+      decimal: 4
+    TSC_RR_FF:
+      description:
+        short: Roll rate feedforward (MC frame, differential thrust)
+      type: float
+      default: 0.0
+      min: 0.0
+      max: 5.0
+      decimal: 4
+    TSC_RR_LIM:
+      description:
+        short: Roll rate integrator limit (MC frame, differential thrust)
+      type: float
+      default: 0.3
+      min: 0.0
+      max: 1.0
+      decimal: 4
+    TSC_PR_P:
+      description:
+        short: Pitch rate P gain (MC frame, elevons)
+      type: float
+      default: 0.1
+      min: 0.0
+      max: 5.0
+      decimal: 4
+    TSC_PR_I:
+      description:
+        short: Pitch rate I gain (MC frame, elevons)
+      type: float
+      default: 0.1
+      min: 0.0
+      max: 5.0
+      decimal: 4
+    TSC_PR_D:
+      description:
+        short: Pitch rate D gain (MC frame, elevons)
+      type: float
+      default: 0.0
+      min: 0.0
+      max: 0.5
+      decimal: 4
+    TSC_PR_FF:
+      description:
+        short: Pitch rate feedforward (MC frame, elevons)
+      type: float
+      default: 0.5
+      min: 0.0
+      max: 5.0
+      decimal: 4
+    TSC_PR_LIM:
+      description:
+        short: Pitch rate integrator limit (MC frame, elevons)
+      type: float
+      default: 0.3
+      min: 0.0
+      max: 1.0
+      decimal: 4
+    TSC_YR_P:
+      description:
+        short: Yaw rate P gain (MC frame, elevons)
+      type: float
+      default: 0.2
+      min: 0.0
+      max: 5.0
+      decimal: 4
+    TSC_YR_I:
+      description:
+        short: Yaw rate I gain (MC frame, elevons)
+      type: float
+      default: 0.1
+      min: 0.0
+      max: 5.0
+      decimal: 4
+    TSC_YR_D:
+      description:
+        short: Yaw rate D gain (MC frame, elevons)
+      type: float
+      default: 0.0
+      min: 0.0
+      max: 0.5
+      decimal: 4
+    TSC_YR_FF:
+      description:
+        short: Yaw rate feedforward (MC frame, elevons)
+      type: float
+      default: 0.1
+      min: 0.0
+      max: 5.0
+      decimal: 4
+    TSC_YR_LIM:
+      description:
+        short: Yaw rate integrator limit (MC frame, elevons)
+      type: float
+      default: 0.3
+      min: 0.0
+      max: 1.0
+      decimal: 4

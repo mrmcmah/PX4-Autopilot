@@ -1,0 +1,82 @@
+module_name: tailsitter_att_control
+parameters:
+- group: Tailsitter Control
+  definitions:
+    TSC_EN:
+      description:
+        short: Start the custom tailsitter controllers
+        long: |-
+          Starts the tailsitter_* control modules alongside the stock controllers.
+          They take over only while armed in Offboard; every other mode flies on
+          the stock stack. Needs VT_ELEV_MC_LOCK=0 so the elevons work in hover.
+      type: boolean
+      default: 0
+      reboot_required: true
+    TSC_OFFB_MODE:
+      description:
+        short: What Offboard flies like with the custom controllers
+        long: |-
+          Stabilized: sticks set tilt, throttle stick sets thrust.
+          Altitude: adds tailsitter_alt_control; throttle stick sets climb rate.
+          Position: adds tailsitter_pos_control; sticks set horizontal velocity,
+          centred sticks hold position. Needs a horizontal position estimate (GPS).
+          Without the estimate a mode falls back to the sticks.
+      type: enum
+      values:
+        0: Stabilized
+        1: Altitude
+        2: Position
+      default: 0
+      min: 0
+      max: 2
+    TSC_ROLL_P:
+      description:
+        short: Roll attitude P gain (MC frame, differential thrust)
+      type: float
+      unit: 1/s
+      default: 5.0
+      min: 0.0
+      max: 12
+      decimal: 2
+    TSC_PITCH_P:
+      description:
+        short: Pitch attitude P gain (MC frame, elevons)
+      type: float
+      unit: 1/s
+      default: 5.0
+      min: 0.0
+      max: 12
+      decimal: 2
+    TSC_YAW_P:
+      description:
+        short: Yaw attitude P gain (MC frame, elevons)
+      type: float
+      unit: 1/s
+      default: 2.0
+      min: 0.0
+      max: 5
+      decimal: 2
+    TSC_RR_MAX:
+      description:
+        short: Max roll rate setpoint
+      type: float
+      unit: deg/s
+      default: 120.0
+      min: 0.0
+      max: 1000.0
+    TSC_PR_MAX:
+      description:
+        short: Max pitch rate setpoint
+      type: float
+      unit: deg/s
+      default: 120.0
+      min: 0.0
+      max: 1000.0
+    TSC_YR_MAX:
+      description:
+        short: Max yaw rate setpoint
+      type: float
+      unit: deg/s
+      default: 120.0
+      min: 0.0
+      max: 1000.0

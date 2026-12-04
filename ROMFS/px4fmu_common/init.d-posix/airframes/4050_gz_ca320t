@@ -1,0 +1,73 @@
+#!/bin/sh
+#
+# @name CA320T Duo Tailsitter
+#
+# @type VTOL Duo Tailsitter
+#
+# Model, world and propwash plugin live in the project repo under CA320T/gazebo;
+# start with CA320T/gazebo/run_sitl.sh, which launches gz and attaches PX4 to the model.
+#
+
+. ${R}etc/init.d/rc.vtol_defaults
+
+PX4_SIMULATOR=${PX4_SIMULATOR:=gz}
+PX4_GZ_WORLD=${PX4_GZ_WORLD:=ca320t}
+PX4_SIM_MODEL=${PX4_SIM_MODEL:=ca320t}
+
+param set-default SIM_GZ_EN 1
+
+param set-default MAV_TYPE 19
+param set-default VT_TYPE 0
+
+param set-default CA_AIRFRAME 4
+param set-default CA_ROTOR_COUNT 2
+param set-default CA_ROTOR0_PX 0
+param set-default CA_ROTOR0_PY 0.0925
+param set-default CA_ROTOR0_KM 0.012
+param set-default CA_ROTOR1_PX 0
+param set-default CA_ROTOR1_PY -0.0925
+param set-default CA_ROTOR1_KM -0.012
+
+# Surface torques are in the hover frame; positive deflection is trailing edge up.
+param set-default CA_SV_CS_COUNT 2
+param set-default CA_SV_CS0_TYPE 5
+param set-default CA_SV_CS0_TRQ_P 0.5
+param set-default CA_SV_CS0_TRQ_Y 0.5
+param set-default CA_SV_CS1_TYPE 6
+param set-default CA_SV_CS1_TRQ_P 0.5
+param set-default CA_SV_CS1_TRQ_Y -0.5
+
+param set-default SIM_GZ_EC_FUNC1 101
+param set-default SIM_GZ_EC_FUNC2 102
+param set-default SIM_GZ_EC_MIN1 100
+param set-default SIM_GZ_EC_MIN2 100
+param set-default SIM_GZ_EC_MAX1 3500
+param set-default SIM_GZ_EC_MAX2 3500
+
+param set-default SIM_GZ_SV_FUNC1 201
+param set-default SIM_GZ_SV_FUNC2 202
+param set-default SIM_GZ_SV_MINA1 -30
+param set-default SIM_GZ_SV_MAXA1 30
+param set-default SIM_GZ_SV_MINA2 -30
+param set-default SIM_GZ_SV_MAXA2 30
+
+param set-default MPC_THR_HOVER 0.65
+
+param set-default SYS_HAS_NUM_ASPD 0
+param set-default FW_USE_AIRSPD 0
+param set-default EKF2_FUSE_BETA 0
+
+param set-default VT_ELEV_MC_LOCK 0
+param set-default VT_B_TRANS_DUR 5
+param set-default VT_F_TRANS_DUR 1.5
+param set-default VT_FW_DIFTHR_EN 1
+param set-default VT_FW_DIFTHR_S_Y 0.3
+
+param set-default TSC_EN 1
+param set-default MAN_OVERRIDE_SPD -1
+param set-default COM_OBL_RC_ACT 0
+
+# Elevon pitch authority in this model needs a stiffer pitch-rate loop than the SIH-tuned defaults.
+param set-default TSC_PR_P 0.3
+param set-default TSC_PR_FF 0.2
+param set-default TSC_PR_D 0

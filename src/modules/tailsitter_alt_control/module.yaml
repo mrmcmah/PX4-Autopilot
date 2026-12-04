@@ -1,0 +1,46 @@
+module_name: tailsitter_alt_control
+parameters:
+- group: Tailsitter Control
+  definitions:
+    TSC_ALT_P:
+      description:
+        short: Altitude P gain
+        long: Thrust per metre of altitude error.
+      type: float
+      default: 0.2
+      min: 0.0
+      max: 2.0
+      decimal: 3
+    TSC_ALT_I:
+      description:
+        short: Altitude I gain
+      type: float
+      default: 0.05
+      min: 0.0
+      max: 1.0
+      decimal: 3
+    TSC_ALT_D:
+      description:
+        short: Altitude D gain on vertical velocity error
+      type: float
+      default: 0.15
+      min: 0.0
+      max: 1.0
+      decimal: 3
+    TSC_ALT_ILIM:
+      description:
+        short: Altitude integrator limit
+      type: float
+      default: 0.2
+      min: 0.0
+      max: 0.5
+      decimal: 2
+    TSC_VZ_MAX:
+      description:
+        short: Max climb and descent rate at full throttle stick
+      type: float
+      unit: m/s
+      default: 1.5
+      min: 0.1
+      max: 5.0
+      decimal: 1
