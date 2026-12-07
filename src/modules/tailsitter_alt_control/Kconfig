@@ -1,6 +1,0 @@
-menuconfig MODULES_TAILSITTER_ALT_CONTROL
-	bool "tailsitter_alt_control"
-	default n
-	depends on MODULES_TAILSITTER_ATT_CONTROL
-	---help---
-		Enable the CA320T tailsitter altitude controller (Offboard Altitude and Position)

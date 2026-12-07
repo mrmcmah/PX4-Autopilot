@@ -1,6 +1,6 @@
 #pragma once
 
-#include "../tailsitter_att_control/VehicleState.hpp"
+#include "VehicleState.hpp"
 
 namespace tailsitter
 {

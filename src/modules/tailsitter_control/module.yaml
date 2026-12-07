@@ -1,7 +1,69 @@
-module_name: tailsitter_rate_control
+module_name: tailsitter_control
 parameters:
 - group: Tailsitter Control
   definitions:
+    TSC_EN:
+      description:
+        short: Start the custom tailsitter controller
+        long: |-
+          Starts tailsitter_control alongside the stock controllers. It takes over
+          only while armed in Offboard, where it flies like Stabilized; every other
+          mode flies on the stock stack. Needs VT_ELEV_MC_LOCK=0 so the elevons work
+          in hover and MAN_OVERRIDE_SPD=-1 so stick movement does not exit Offboard.
+      type: boolean
+      default: 0
+      reboot_required: true
+    TSC_ROLL_P:
+      description:
+        short: Roll attitude P gain (MC frame, differential thrust)
+      type: float
+      unit: 1/s
+      default: 5.0
+      min: 0.0
+      max: 12
+      decimal: 2
+    TSC_PITCH_P:
+      description:
+        short: Pitch attitude P gain (MC frame, elevons)
+      type: float
+      unit: 1/s
+      default: 5.0
+      min: 0.0
+      max: 12
+      decimal: 2
+    TSC_YAW_P:
+      description:
+        short: Yaw attitude P gain (MC frame, elevons)
+      type: float
+      unit: 1/s
+      default: 2.0
+      min: 0.0
+      max: 5
+      decimal: 2
+    TSC_RR_MAX:
+      description:
+        short: Max roll rate setpoint
+      type: float
+      unit: deg/s
+      default: 120.0
+      min: 0.0
+      max: 1000.0
+    TSC_PR_MAX:
+      description:
+        short: Max pitch rate setpoint
+      type: float
+      unit: deg/s
+      default: 120.0
+      min: 0.0
+      max: 1000.0
+    TSC_YR_MAX:
+      description:
+        short: Max yaw rate setpoint
+      type: float
+      unit: deg/s
+      default: 120.0
+      min: 0.0
+      max: 1000.0
     TSC_RR_P:
       description:
         short: Roll rate P gain (MC frame, differential thrust)

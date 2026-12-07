@@ -12,32 +12,38 @@
 #include <px4_platform_common/px4_work_queue/WorkItem.hpp>
 #include <systemlib/mavlink_log.h>
 #include <uORB/Publication.hpp>
+#include <uORB/PublicationMulti.hpp>
 #include <uORB/Subscription.hpp>
 #include <uORB/SubscriptionCallback.hpp>
+#include <uORB/topics/control_allocator_status.h>
 #include <uORB/topics/hover_thrust_estimate.h>
 #include <uORB/topics/manual_control_setpoint.h>
+#include <uORB/topics/offboard_control_mode.h>
 #include <uORB/topics/parameter_update.h>
-#include <uORB/topics/tailsitter_setpoint.h>
+#include <uORB/topics/rate_ctrl_status.h>
+#include <uORB/topics/vehicle_angular_velocity.h>
 #include <uORB/topics/vehicle_attitude.h>
 #include <uORB/topics/vehicle_attitude_setpoint.h>
 #include <uORB/topics/vehicle_land_detected.h>
 #include <uORB/topics/vehicle_local_position.h>
-#include <uORB/topics/vehicle_local_position_setpoint.h>
 #include <uORB/topics/vehicle_rates_setpoint.h>
 #include <uORB/topics/vehicle_status.h>
+#include <uORB/topics/vehicle_thrust_setpoint.h>
+#include <uORB/topics/vehicle_torque_setpoint.h>
 
 #include "AttitudeController.hpp"
+#include "RateController.hpp"
 #include "VehicleState.hpp"
 
 using namespace time_literals;
 
-class TailsitterAttControl : public ModuleBase, public ModuleParams, public px4::WorkItem
+class TailsitterControl : public ModuleBase, public ModuleParams, public px4::WorkItem
 {
 public:
 	static Descriptor desc;
 
-	explicit TailsitterAttControl(bool vtol);
-	~TailsitterAttControl() override;
+	explicit TailsitterControl(bool vtol);
+	~TailsitterControl() override;
 
 	static int task_spawn(int argc, char *argv[]);
 	static int custom_command(int argc, char *argv[]);
@@ -50,43 +56,48 @@ private:
 	void Run() override;
 
 	void parametersUpdate(bool force = false);
-	void updateVehicleState(const vehicle_attitude_s &attitude);
+	bool updateVehicleState(const vehicle_angular_velocity_s &angular_velocity);
 	bool isActive() const;
 	void announceActivation(bool active);
+	void resetControllers();
+	void publishOffboardHeartbeat();
 
-	void updateOuterSetpoints();
-	void generateSetpoint();
+	void runCascade(bool new_attitude);
+	void generateAttitudeSetpoint();
 	matrix::Quatf tiltFromSticks(const matrix::Quatf &q_yaw);
-	matrix::Quatf tiltFromAcceleration(float yaw) const;
-	float collectiveThrust(const matrix::Quatf &q_sp) const;
-	void resetStickSetpoint();
 	float throttleCurve(float stick) const;
-	void updateThrottleLimits();
-
-	void updateAttitudeSetpoint();
+	void updateThrottleLimits(float dt);
 	void handleHeadingReset(const vehicle_attitude_s &attitude);
-	void publishRatesSetpoint();
+	void updateSaturation();
+
+	void publishControl(hrt_abstime timestamp_sample);
 	void publishSetpointsForLogging();
 
-	uORB::SubscriptionCallbackWorkItem _vehicle_attitude_sub{this, ORB_ID(vehicle_attitude)};
+	uORB::SubscriptionCallbackWorkItem _vehicle_angular_velocity_sub{this, ORB_ID(vehicle_angular_velocity)};
 	uORB::SubscriptionInterval _parameter_update_sub{ORB_ID(parameter_update), 1_s};
-	uORB::Subscription _hover_thrust_estimate_sub{ORB_ID(hover_thrust_estimate)};
+	uORB::Subscription _vehicle_attitude_sub{ORB_ID(vehicle_attitude)};
 	uORB::Subscription _manual_control_setpoint_sub{ORB_ID(manual_control_setpoint)};
-	uORB::Subscription _alt_setpoint_sub{ORB_ID(tailsitter_alt_setpoint)};
-	uORB::Subscription _pos_setpoint_sub{ORB_ID(tailsitter_pos_setpoint)};
-	uORB::Subscription _vehicle_attitude_setpoint_sub{ORB_ID(vehicle_attitude_setpoint)};
+	uORB::Subscription _vehicle_status_sub{ORB_ID(vehicle_status)};
 	uORB::Subscription _vehicle_land_detected_sub{ORB_ID(vehicle_land_detected)};
 	uORB::Subscription _vehicle_local_position_sub{ORB_ID(vehicle_local_position)};
-	uORB::Subscription _vehicle_status_sub{ORB_ID(vehicle_status)};
+	uORB::Subscription _hover_thrust_estimate_sub{ORB_ID(hover_thrust_estimate)};
+	uORB::Subscription _motor_allocator_status_sub{ORB_ID(control_allocator_status), 0};
+	uORB::Subscription _elevon_allocator_status_sub{ORB_ID(control_allocator_status), 1};
 
+	uORB::Publication<offboard_control_mode_s> _offboard_control_mode_pub{ORB_ID(offboard_control_mode)};
+	uORB::Publication<vehicle_thrust_setpoint_s> _vehicle_thrust_setpoint_pub;
+	uORB::Publication<vehicle_torque_setpoint_s> _vehicle_torque_setpoint_pub;
+	uORB::Publication<vehicle_torque_setpoint_s> _elevon_torque_setpoint_pub{ORB_ID(vehicle_torque_setpoint_virtual_fw)};
 	uORB::Publication<vehicle_attitude_setpoint_s> _vehicle_attitude_setpoint_pub;
 	uORB::Publication<vehicle_rates_setpoint_s> _vehicle_rates_setpoint_pub{ORB_ID(vehicle_rates_setpoint)};
-	uORB::Publication<vehicle_local_position_setpoint_s> _local_position_setpoint_pub{ORB_ID(vehicle_local_position_setpoint)};
+	uORB::PublicationMulti<rate_ctrl_status_s> _rate_ctrl_status_pub{ORB_ID(rate_ctrl_status)};
 	orb_advert_t _mavlink_log_pub{nullptr};
 
 	tailsitter::AttitudeController _attitude_controller;
+	tailsitter::RateController _rate_controller;
 	tailsitter::VehicleState _state{};
 	tailsitter::Setpoints _setpoints{};
+	tailsitter::ControlOutput _output{};
 
 	StickYaw _stick_yaw{this};
 	AlphaFilter<float> _roll_stick_filter;
@@ -97,35 +108,47 @@ private:
 	float _hover_thrust_estimate{NAN};
 	float _yaw_setpoint{NAN};
 	float _unaided_heading{NAN};
+	float _attitude_dt{0.f};
 
 	manual_control_setpoint_s _manual_control_setpoint{};
-	tailsitter_setpoint_s _alt_setpoint{};
-	tailsitter_setpoint_s _pos_setpoint{};
-	bool _alt_valid{false};
-	bool _pos_valid{false};
-	bool _fallback_reported{false};
-	hrt_abstime _engaged_time{0};
-	int32_t _offb_mode{-1};
 	vehicle_status_s _vehicle_status{};
+	matrix::Vector3f _saturation{};
 
 	bool _landed{true};
+	bool _maybe_landed{true};
 	bool _spooled_up{false};
 	bool _active{false};
-	bool _setpoint_valid{false};
+	bool _attitude_valid{false};
 	uint8_t _quat_reset_counter{0};
 	hrt_abstime _last_run{0};
-	hrt_abstime _last_setpoint{0};
+	hrt_abstime _last_attitude{0};
+	hrt_abstime _last_heartbeat{0};
 
 	perf_counter_t _loop_perf{perf_alloc(PC_ELAPSED, MODULE_NAME": cycle")};
 
 	DEFINE_PARAMETERS(
-		(ParamInt<px4::params::TSC_OFFB_MODE>) _param_tsc_offb_mode,
 		(ParamFloat<px4::params::TSC_ROLL_P>) _param_tsc_roll_p,
 		(ParamFloat<px4::params::TSC_PITCH_P>) _param_tsc_pitch_p,
 		(ParamFloat<px4::params::TSC_YAW_P>) _param_tsc_yaw_p,
 		(ParamFloat<px4::params::TSC_RR_MAX>) _param_tsc_rr_max,
 		(ParamFloat<px4::params::TSC_PR_MAX>) _param_tsc_pr_max,
 		(ParamFloat<px4::params::TSC_YR_MAX>) _param_tsc_yr_max,
+
+		(ParamFloat<px4::params::TSC_RR_P>) _param_tsc_rr_p,
+		(ParamFloat<px4::params::TSC_RR_I>) _param_tsc_rr_i,
+		(ParamFloat<px4::params::TSC_RR_D>) _param_tsc_rr_d,
+		(ParamFloat<px4::params::TSC_RR_FF>) _param_tsc_rr_ff,
+		(ParamFloat<px4::params::TSC_RR_LIM>) _param_tsc_rr_lim,
+		(ParamFloat<px4::params::TSC_PR_P>) _param_tsc_pr_p,
+		(ParamFloat<px4::params::TSC_PR_I>) _param_tsc_pr_i,
+		(ParamFloat<px4::params::TSC_PR_D>) _param_tsc_pr_d,
+		(ParamFloat<px4::params::TSC_PR_FF>) _param_tsc_pr_ff,
+		(ParamFloat<px4::params::TSC_PR_LIM>) _param_tsc_pr_lim,
+		(ParamFloat<px4::params::TSC_YR_P>) _param_tsc_yr_p,
+		(ParamFloat<px4::params::TSC_YR_I>) _param_tsc_yr_i,
+		(ParamFloat<px4::params::TSC_YR_D>) _param_tsc_yr_d,
+		(ParamFloat<px4::params::TSC_YR_FF>) _param_tsc_yr_ff,
+		(ParamFloat<px4::params::TSC_YR_LIM>) _param_tsc_yr_lim,
 
 		(ParamInt<px4::params::MC_AIRMODE>) _param_mc_airmode,
 		(ParamFloat<px4::params::MC_MAN_TILT_TAU>) _param_mc_man_tilt_tau,

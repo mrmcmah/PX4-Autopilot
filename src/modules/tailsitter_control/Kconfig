@@ -1,0 +1,5 @@
+menuconfig MODULES_TAILSITTER_CONTROL
+	bool "tailsitter_control"
+	default n
+	---help---
+		Enable the CA320T tailsitter hover controller (attitude + rate, flown in Offboard)

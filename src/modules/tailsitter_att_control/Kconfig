@@ -1,5 +1,0 @@
-menuconfig MODULES_TAILSITTER_ATT_CONTROL
-	bool "tailsitter_att_control"
-	default n
-	---help---
-		Enable the CA320T tailsitter attitude controller

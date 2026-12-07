@@ -17,13 +17,10 @@ vtol_att_control start
 mc_rate_control start vtol
 mc_att_control start vtol
 
-# Custom tailsitter controllers: run alongside stock and fly only in Offboard
+# Custom tailsitter controller: runs alongside stock and flies only in Offboard
 if param compare -s TSC_EN 1
 then
-	tailsitter_rate_control start vtol
-	tailsitter_att_control start vtol
-	tailsitter_alt_control start
-	tailsitter_pos_control start
+	tailsitter_control start vtol
 fi
 
 flight_mode_manager start

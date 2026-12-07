@@ -1,6 +1,0 @@
-menuconfig MODULES_TAILSITTER_POS_CONTROL
-	bool "tailsitter_pos_control"
-	default n
-	depends on MODULES_TAILSITTER_ALT_CONTROL
-	---help---
-		Enable the CA320T tailsitter horizontal position controller (Offboard Position)
